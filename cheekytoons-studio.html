@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>CHEEKYTOONS — AI Cartoon Studio</title>
+<style>
+:root{--bg:#090914;--panel:#141326;--line:#302b48;--text:#f7f3ff;--muted:#aaa3c2;--purple:#8b5cf6;--pink:#ec4899}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid #211e33;position:sticky;top:0;background:#090914f2;z-index:5}
+.brand{font-family:Georgia,serif;font-style:italic;font-size:27px;letter-spacing:-1px}.brand span{color:#a78bfa}.tag{float:right;color:var(--muted);font-size:11px;margin-top:10px}
+main{max-width:760px;margin:auto;padding:18px 16px 100px}.field{margin:18px 0}.field label{display:block;color:#c9bfff;font-family:Georgia,serif;font-style:italic;margin-bottom:9px;font-size:17px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:14px;background:#141326;color:white;padding:15px;font:inherit;outline:none}
+textarea{min-height:125px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:#9b6bff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary{width:100%;border:0;border-radius:13px;padding:16px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-weight:800;font-size:15px;margin:8px 0;cursor:pointer}
+.secondary{border:1px solid var(--line);background:#1b1930;color:white;border-radius:12px;padding:12px 15px;font-weight:650;cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:20px}
+h2{font:italic 22px Georgia,serif;margin:0 0 15px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+canvas{width:100%;aspect-ratio:9/16;background:#080813;border-radius:14px;display:block;border:1px solid #39304e}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:120px}
+.scene{padding:10px 12px;border-bottom:1px solid #29253e;color:#ddd7f5;font-size:14px}.scene:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0c0b19;border-top:1px solid #28233e;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:none;border:0;color:#c5bddf;font-size:12px;padding:7px 8px;cursor:pointer}nav button.active{background:#33205e;color:white;border-radius:12px}
+.notice{background:#211a36;border:1px solid #514077;padding:12px;border-radius:12px;color:#d9cdfd;font-size:12px;line-height:1.5}
+.hidden{display:none}.status{font-size:13px;color:#c4b5fd;margin-top:8px;min-height:20px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.brand{font-size:24px}.tag{font-size:9px}}
+</style>
+</head>
+<body>
+<header><span class="brand">CHEEKY <span>TOONS</span></span><span class="tag">CARTOON STUDIO</span></header>
+<main>
+<section id="create">
+  <div class="field"><label for="title">Video title</label><input id="title" value="The spooky shadow" maxlength="70"></div>
+  <div class="field"><label for="story">Describe your story</label><textarea id="story">A spooky shadow is frightened by a tiny glowing light. It discovers the light is a friendly firefly, and they become friends.</textarea></div>
+  <div class="grid">
+    <div class="field"><label for="style">Cartoon style</label><select id="style"><option>3D Animation</option><option>Anime</option><option>Comic Book</option><option>Paper Cutout</option><option>Pixel Art</option></select></div>
+    <div class="field"><label for="format">Video format</label><select id="format"><option value="9:16">Vertical 9:16 — TikTok / Shorts</option><option value="16:9">Landscape 16:9 — YouTube</option><option value="1:1">Square 1:1 — Social</option></select></div>
+    <div class="field"><label for="duration">Video duration</label><select id="duration"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+    <div class="field"><label for="character">Main character</label><select id="character"><option value="shadow">Spooky Shadow</option><option value="robot">Little Robot</option><option value="cat">Cheeky Cat</option><option value="hero">Mini Hero</option></select></div>
+  </div>
+  <button class="primary" id="generate">CREATE CARTOON VIDEO</button>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="notice">This version creates a simple animated cartoon clip in your browser. It does not yet create photorealistic or AI-generated character footage. Export is a WebM video file.</div>
+  <div class="panel">
+    <h2>Video preview</h2>
+    <canvas id="stage" width="360" height="640"></canvas>
+    <div class="actions"><button class="secondary" id="play">▶ Preview animation</button><button class="secondary" id="export">⬇ Export video</button></div>
+    <div class="small" id="exportHint">Create your cartoon first. Keep this page open while exporting.</div>
+  </div>
+  <div class="panel"><h2>Production brief</h2><div id="brief" class="small">Your scene plan will appear here after you create a cartoon.</div></div>
+</section>
+<section id="characters" class="hidden">
+  <div class="panel"><h2>Character studio</h2><p class="small">Choose a character on the Create page. Each character has a different animated look in the preview.</p>
+  <div class="scene">👻 Spooky Shadow — mysterious and friendly</div><div class="scene">🤖 Little Robot — curious explorer</div><div class="scene">🐱 Cheeky Cat — playful troublemaker</div><div class="scene">🦸 Mini Hero — brave and bold</div>
+  <button class="secondary" onclick="showPage('create')">Back to Create</button></div>
+</section>
+<section id="explore" class="hidden"><div class="panel"><h2>Explore</h2><p class="small">Your cartoon gallery will appear here as you save exported videos to your phone. This first version does not upload videos to a cloud gallery.</p></div></section>
+<section id="premium" class="hidden"><div class="panel"><h2>CHEEKYTOONS Premium</h2><p class="small">Premium payments are not active yet. Before accepting payments, we will connect a secure payment provider and a server to manage subscriptions.</p></div></section>
+</main>
+<nav><button class="active" data-page="create">🏠 Create</button><button data-page="characters">🧍 Characters</button><button data-page="explore">🔥 Explore</button><button data-page="premium">👑 Premium</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('stage'),ctx=canvas.getContext('2d');
+let scenes=[],playing=false,raf=0,startAt=0,durationMs=30000,recording=false;
+function showPage(name){['create','characters','explore','premium'].forEach(p=>$(p).classList.toggle('hidden',p!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function makeScenes(story){let bits=story.trim().split(/(?<=[.!?])\s+|[\n]+/).filter(Boolean);if(!bits.length)bits=['A new adventure begins.'];let labels=['Opening','The adventure','A surprising moment','The ending'];return Array.from({length:4},(_,i)=>({label:labels[i],text:bits[i%bits.length]}));}
+function fitCanvas(){let f=$('format').value;if(f==='16:9'){canvas.width=640;canvas.height=360}else if(f==='1:1'){canvas.width=480;canvas.height=480}else{canvas.width=360;canvas.height=640}draw(0);}
+function wrap(text,max){let words=text.split(/\s+/),lines=[],line='';for(let w of words){let test=line?line+' '+w:w;if(ctx.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);return lines.slice(0,4)}
+function draw(t){let w=canvas.width,h=canvas.height;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#17112e');g.addColorStop(1,'#080914');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+let idx=scenes.length?Math.min(3,Math.floor((t%durationMs)/durationMs*4)):0;let s=scenes[idx]||{label:'Your cartoon',text:'Create a story to begin.'};let scale=Math.min(w/360,h/640);let cx=w/2,cy=h*.46+Math.sin(t/450)*h*.012;
+ctx.fillStyle='rgba(167,139,250,.12)';ctx.beginPath();ctx.arc(cx,cy,Math.min(w,h)*.29,0,Math.PI*2);ctx.fill();
+let char=$('character').value;let bob=Math.sin(t/260)*h*.012;
+if(char==='shadow'){ctx.fillStyle='#171827';ctx.beginPath();ctx.ellipse(cx,cy+bob, w*.19,h*.20,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx-w*.055,cy-h*.035+bob,w*.022,h*.035,0,0,Math.PI*2);ctx.ellipse(cx+w*.055,cy-h*.035+bob,w*.022,h*.035,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a78bfa';ctx.beginPath();ctx.arc(cx,cy+h*.055+bob,w*.025,0,Math.PI);ctx.fill();}
+else if(char==='robot'){ctx.fillStyle='#55b9d5';ctx.fillRect(cx-w*.16,cy-h*.15+bob,w*.32,h*.28);ctx.fillStyle='#fff';ctx.fillRect(cx-w*.09,cy-h*.07+bob,w*.05,h*.05);ctx.fillRect(cx+w*.04,cy-h*.07+bob,w*.05,h*.05);ctx.strokeStyle='#55b9d5';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy-h*.15+bob);ctx.lineTo(cx,cy-h*.22+bob);ctx.stroke();}
+else if(char==='cat'){ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(cx,cy+bob,w*.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(cx-w*.13,cy-h*.09+bob);ctx.lineTo(cx-w*.15,cy-h*.23+bob);ctx.lineTo(cx-w*.03,cy-h*.16+bob);ctx.fill();ctx.beginPath();ctx.moveTo(cx+w*.13,cy-h*.09+bob);ctx.lineTo(cx+w*.15,cy-h*.23+bob);ctx.lineTo(cx+w*.03,cy-h*.16+bob);ctx.fill();ctx.fillStyle='#21172a';ctx.beginPath();ctx.arc(cx-w*.05,cy+bob,w*.015,0,7);ctx.arc(cx+w*.05,cy+bob,w*.015,0,7);ctx.fill();}
+else{ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(cx,cy+bob,w*.15,0,7);ctx.fill();ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(cx-w*.16,cy-h*.10+bob);ctx.lineTo(cx,cy-h*.30+bob);ctx.lineTo(cx+w*.16,cy-h*.10+bob);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(cx-w*.07,cy-h*.02+bob,w*.04,h*.04);ctx.fillRect(cx+w*.03,cy-h*.02+bob,w*.04,h*.04);}
+ctx.textAlign='center';ctx.fillStyle='#c4b5fd';ctx.font=`italic ${Math.max(13,w*.045)}px Georgia`;ctx.fillText($('title').value||'CHEEKYTOONS',cx,h*.09);
+ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(18,w*.065)}px system-ui`;ctx.fillText(s.label.toUpperCase(),cx,h*.75);
+ctx.font=`${Math.max(13,w*.043)}px system-ui`;let lines=wrap(s.text,w*.82);lines.forEach((line,i)=>ctx.fillText(line,cx,h*.80+i*Math.max(18,h*.035)));
+ctx.fillStyle='#a78bfa';ctx.font=`${Math.max(11,w*.035)}px system-ui`;ctx.fillText('MADE WITH CHEEKYTOONS',cx,h*.95);
+}
+function tick(now){if(!playing)return;let elapsed=now-startAt;draw(elapsed);if(elapsed>=durationMs){playing=false;return}raf=requestAnimationFrame(tick)}
+function play(){if(!scenes.length){$('status').textContent='Create a cartoon first.';return}cancelAnimationFrame(raf);playing=true;startAt=performance.now();raf=requestAnimationFrame(tick);$('status').textContent='Playing your cartoon preview.'}
+$('generate').addEventListener('click',()=>{if(!$('story').value.trim()){$('status').textContent='Please describe your story first.';return}scenes=makeScenes($('story').value);durationMs=Number($('duration').value)*1000;fitCanvas();$('brief').innerHTML='<b>TITLE:</b> '+escapeHtml($('title').value)+'<br><br><b>STYLE:</b> '+escapeHtml($('style').value)+'<br><b>FORMAT:</b> '+escapeHtml($('format').selectedOptions[0].text)+'<br><b>DURATION:</b> '+durationMs/1000+' seconds<br><br><b>SCENE PLAN</b>'+scenes.map((s,i)=>`<div class="scene">${i+1}. <b>${s.label}:</b> ${escapeHtml(s.text)}</div>`).join('');draw(0);$('status').textContent='Your cartoon is ready. Tap Preview animation or Export video.';});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('play').addEventListener('click',play);
+$('export').addEventListener('click',()=>{if(!scenes.length){$('status').textContent='Create a cartoon first.';return}if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='Video export is not supported by this browser. Try the latest Chrome.';return}if(recording)return;recording=true;let stream=canvas.captureStream(30),mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';let chunks=[],rec=new MediaRecorder(stream,{mimeType:mime});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=($('title').value.trim().replace(/[^a-z0-9]+/gi,'-').toLowerCase()||'cheekytoons-cartoon')+'.webm';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(track=>track.stop());recording=false;$('status').textContent='Video exported. Check your phone Downloads folder.';$('exportHint').textContent='Export complete. Your WebM video is in Downloads.'};rec.onerror=()=>{recording=false;$('status').textContent='Export failed. Please try again in Chrome.'};$('status').textContent='Exporting video… keep this page open.';let begin=performance.now();rec.start();function recordFrame(now){let elapsed=now-begin;draw(elapsed);if(elapsed>=durationMs){rec.stop();return}requestAnimationFrame(recordFrame)}requestAnimationFrame(recordFrame);});
+$('format').addEventListener('change',fitCanvas);fitCanvas();draw(0);
+</script>
+</body>
+</html>
